@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1320" />
+<title>HAP API 文档管理后台 · Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+  .nav-item.active { background: #EEF2FF; color: #4338CA; }
+  .nav-item.active .nav-icon { color: #4F46E5; }
+  .btn-primary { background: #4F46E5; color: white; }
+  .btn-primary:hover { background: #4338CA; }
+  .btn-ghost { color: #374151; }
+  .btn-ghost:hover { background: #F3F4F6; }
+  .btn-outline { border: 1px solid #D1D5DB; color: #374151; background: white; }
+  .btn-outline:hover { background: #F9FAFB; }
+  .tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+  .tag-blue { background: #EFF6FF; color: #1D4ED8; }
+  .tag-green { background: #ECFDF5; color: #047857; }
+  .tag-amber { background: #FFFBEB; color: #B45309; }
+  .tag-rose { background: #FFF1F2; color: #BE123C; }
+  .tag-gray { background: #F3F4F6; color: #4B5563; }
+  .tag-violet { background: #F5F3FF; color: #6D28D9; }
+  .method-get { background:#ECFDF5; color:#047857; }
+  .method-post { background:#EFF6FF; color:#1D4ED8; }
+  .method-put { background:#FFFBEB; color:#B45309; }
+  .method-delete { background:#FFF1F2; color:#BE123C; }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] > summary .chev { transform: rotate(90deg); }
+  .chev { transition: transform 0.15s; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+<!-- ===== TOP HEADER ===== -->
+<header class="h-14 bg-white border-b border-slate-200 flex items-center px-5 sticky top-0 z-30">
+  <div class="flex items-center gap-2 w-[220px]">
+    <div class="w-7 h-7 rounded bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">H</div>
+    <div class="text-[15px] font-semibold tracking-tight">HAP API 文档管理</div>
+  </div>
+
+  <div class="text-xs text-slate-500 ml-2">
+    数据源：<a class="text-indigo-600 hover:underline" href="#">APIfox</a>
+  </div>
+
+  <div class="ml-auto flex items-center gap-2">
+    <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-xs font-medium text-slate-600">PM</div>
+  </div>
+</header>
+
+<div class="flex" style="height: calc(100vh - 56px)">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="w-[220px] bg-white border-r border-slate-200 flex flex-col">
+    <nav class="flex-1 p-2 space-y-0.5 text-sm">
+      <a class="nav-item active flex items-center gap-2.5 px-3 py-2 rounded-md cursor-pointer" data-nav="auth" onclick="navigate('auth')">
+        <span class="nav-icon w-4">◰</span><span>概览</span>
+      </a>
+      <div class="px-3 py-1.5 mt-3 text-[11px] uppercase tracking-wider text-slate-400">项目内容</div>
+      <a class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-md cursor-pointer" data-nav="app-content" onclick="navigate('app-content')">
+        <span class="nav-icon w-4">▦</span><span>应用 API 列表</span>
+      </a>
+      <a class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-md cursor-pointer" data-nav="org-content" onclick="navigate('org-content')">
+        <span class="nav-icon w-4">▦</span><span>组织 API 列表</span>
+      </a>
+      <a class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-md cursor-pointer" data-nav="i18n" onclick="navigate('i18n')">
+        <span class="nav-icon w-4">文</span><span>词条管理</span>
+      </a>
+      <div class="px-3 py-1.5 mt-3 text-[11px] uppercase tracking-wider text-slate-400">输出</div>
+      <a class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-md cursor-pointer" data-nav="preview" onclick="navigate('preview')">
+        <span class="nav-icon w-4">◉</span><span>预览</span>
+      </a>
+    </nav>
+
+    <div class="p-3 border-t border-slate-200 text-xs text-slate-500 space-y-1">
+      <div class="flex justify-between"><span>上次拉取</span><span class="text-slate-700">10 分钟前</span></div>
+      <div class="flex justify-between"><span>APIfox 版本</span><span class="text-slate-700">v3.2.1</span></div>
+      <div class="flex justify-between"><span>本地分支</span><span class="text-slate-700 font-mono">newAPI</span></div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="flex-1 overflow-y-auto">
+
+
+    <!-- ============ PAGE: 概览 ============ -->
+    <section data-page="auth" class="p-6 space-y-5">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-900">概览</h1>
+        <p class="text-sm text-slate-500 mt-1">应用 / 组织 API 的鉴权方案、文档地址与一键操作</p>
+      </div>
+
+      <!-- ===== Scheme Cards (project × scheme) ===== -->
+      <div class="space-y-4">
+
+        <!-- Card 1: 应用 · AppKey + Sign -->
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-slate-300 transition shadow-sm">
+          <div class="px-5 py-4 flex items-start justify-between border-b border-slate-100">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-base font-semibold flex-shrink-0">⚿</div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="tag tag-blue">应用 API</span>
+                  <div class="font-semibold text-slate-900 text-[15px]">AppKey + Sign</div>
+                </div>
+                <div class="text-sm text-slate-500 mt-1">HAP V3 默认服务端鉴权方式，基于 AppKey + 签名校验。</div>
+              </div>
+            </div>
+            <button class="text-xs text-slate-400 hover:text-slate-700 px-2 py-1 rounded hover:bg-slate-100" onclick="openSchemeEdit('AppKey + Sign', 'HAP V3 默认服务端鉴权方式，基于 AppKey + 签名校验。')">编辑</button>
+          </div>
+          <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/40 flex items-baseline gap-8">
+            <div><span class="text-2xl font-semibold text-slate-900 tracking-tight">36</span><span class="text-xs text-slate-500 ml-1.5">接口</span></div>
+            <div><span class="text-2xl font-semibold text-slate-900 tracking-tight">5</span><span class="text-xs text-slate-500 ml-1.5">文档</span></div>
+          </div>
+        </div>
+
+        <!-- Card 2: 应用 · PAT -->
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-slate-300 transition shadow-sm">
+          <div class="px-5 py-4 flex items-start justify-between border-b border-slate-100">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-white text-base font-semibold flex-shrink-0">⚿</div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="tag tag-blue">应用 API</span>
+                  <div class="font-semibold text-slate-900 text-[15px]">PAT</div>
+                </div>
+                <div class="text-sm text-slate-500 mt-1">Personal Access Token，用户级身份直接调用接口。</div>
+              </div>
+            </div>
+            <button class="text-xs text-slate-400 hover:text-slate-700 px-2 py-1 rounded hover:bg-slate-100" onclick="openSchemeEdit('PAT', 'Personal Access Token，用户级身份直接调用接口。')">编辑</button>
+          </div>
+          <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/40 flex items-baseline gap-8">
+            <div><span class="text-2xl font-semibold text-slate-900 tracking-tight">19</span><span class="text-xs text-slate-500 ml-1.5">接口</span></div>
+            <div><span class="text-2xl font-semibold text-slate-900 tracking-tight">5</span><span class="text-xs text-slate-500 ml-1.5">文档</span></div>
+          </div>
+        </div>
+
+        <!-- Card 3: 应用 · OAuth 2.0 -->
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-slate-300 transition shadow-sm">
+          <div class="px-5 py-4 flex items-start justify-between border-b border-slate-100">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-fuchsia-500 to-pink-600 flex items-center justify-center text-white text-base font-semibold flex-shrink-0">⚿</div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="tag tag-blue">应用 API</span>
+                  <div class="font-semibold text-slate-900 text-[15px]">OAuth 2.0</div>
+                </div>
+                <div class="text-sm text-slate-500 mt-1">第三方应用授权访问，标准 OAuth 2.0 流程。</div>
+              </div>
+            </div>
+            <button class="text-xs text-slate-400 hover:text-slate-700 px-2 py-1 rounded hover:bg-slate-100" onclick="openSchemeEdit('OAuth 2.0', '第三方应用授权访问，标准 OAuth 2.0 流程。')">编辑</button>
+          </div>
+          <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/40 flex items-baseline gap-8">
+            <div><span class="text-2xl font-semibold text-slate-900 tracking-tight">13</span><span class="text-xs text-slate-500 ml-1.5">接口</span></div>
+            <div><span class="text-2xl font-semibold text-slate-900 tracking-tight">5</span><span class="text-xs text-slate-500 ml-1.5">文档</span></div>
+          </div>
+        </div>
+
+        <!-- Card 4: 组织 · AppKey + Sign -->
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-slate-300 transition shadow-sm">
+          <div class="px-5 py-4 flex items-start justify-between border-b border-slate-100">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-base font-semibold flex-shrink-0">⚿</div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="tag tag-green">组织 API</span>
+                  <div class="font-semibold text-slate-900 text-[15px]">AppKey + Sign</div>
+                  <span class="tag tag-violet">唯一鉴权</span>
+                </div>
+                <div class="text-sm text-slate-500 mt-1">组织 API 仅支持 AppKey + Sign 鉴权。</div>
+              </div>
+            </div>
+            <button class="text-xs text-slate-400 hover:text-slate-700 px-2 py-1 rounded hover:bg-slate-100" onclick="openSchemeEdit('AppKey + Sign', '组织 API 仅支持 AppKey + Sign 鉴权。')">编辑</button>
+          </div>
+          <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/40 flex items-baseline gap-8">
+            <div><span class="text-2xl font-semibold text-slate-900 tracking-tight">12</span><span class="text-xs text-slate-500 ml-1.5">接口</span></div>
+            <div><span class="text-2xl font-semibold text-slate-900 tracking-tight">4</span><span class="text-xs text-slate-500 ml-1.5">文档</span></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ PAGE: 应用 API 列表 ============ -->
+    <section data-page="app-content" class="p-6 space-y-4 hidden">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight text-slate-900">应用 API 列表</h1>
+          <p class="text-sm text-slate-500 mt-1">数据源：APIfox · 应用 API（中）· 共 39 个接口 / 7 个文档 · 上次拉取 10 分钟前</p>
+        </div>
+        <button class="btn-outline text-sm px-3 py-1.5 rounded-md flex items-center gap-1.5 flex-shrink-0" onclick="openApifoxConfig('app')">
+          <span>⚙</span><span>APIfox 配置</span>
+        </button>
+      </div>
+
+      <!-- Action bar -->
+      <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div class="p-3 flex flex-wrap gap-2">
+          <button data-action="appPull" onclick="runScript('appPull', this, 'appStatusDrawer')" class="action-btn flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 hover:bg-slate-50 hover:border-indigo-300 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="action-icon text-indigo-500 w-4 flex justify-center" data-default="↓">↓</span>
+            <span>拉取 APIfox 文档</span>
+          </button>
+          <button data-action="appExtract" onclick="runScript('appExtract', this, 'appStatusDrawer')" class="action-btn flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 hover:bg-slate-50 hover:border-indigo-300 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="action-icon text-indigo-500 w-4 flex justify-center" data-default="文">文</span>
+            <span>提取词条并翻译</span>
+          </button>
+          <button data-action="appBuild" onclick="runScript('appBuild', this, 'appStatusDrawer')" class="action-btn flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 hover:bg-slate-50 hover:border-indigo-300 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="action-icon text-indigo-500 w-4 flex justify-center" data-default="✦">✦</span>
+            <span>生成 / 更新本地多语言文档</span>
+          </button>
+          <button data-action="appPush" onclick="runScript('appPush', this, 'appStatusDrawer')" class="action-btn flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 hover:bg-slate-50 hover:border-indigo-300 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="action-icon text-indigo-500 w-4 flex justify-center" data-default="↑">↑</span>
+            <span>推送更新 APIfox 多语言文档</span>
+          </button>
+        </div>
+        <div id="appStatusDrawer" class="border-t border-slate-200 hidden"></div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-lg p-3 flex items-center gap-3 flex-wrap">
+        <input id="appSearch" type="text" placeholder="搜索接口 / 文档..." class="flex-1 min-w-[240px] text-sm px-3 py-1.5 border border-slate-200 rounded-md" />
+        <select id="appTypeFilter" class="text-sm border border-slate-200 rounded-md px-2.5 py-1.5">
+          <option value="">全部类型</option><option value="api">接口</option><option value="doc">文档</option>
+        </select>
+        <select id="appSchemeFilter" class="text-sm border border-slate-200 rounded-md px-2.5 py-1.5">
+          <option value="">全部鉴权方案</option><option value="appkey">AppKey + Sign</option><option value="pat">PAT</option><option value="oauth">OAuth 2.0</option><option value="none">未分配</option>
+        </select>
+        <button class="text-xs text-slate-500 hover:text-slate-700 px-2 py-1" onclick="resetAppFilters()">重置</button>
+      </div>
+
+      <div class="space-y-3" id="appContentGroups">
+        <!-- Groups injected by JS -->
+      </div>
+    </section>
+
+    <!-- ============ PAGE: 组织 API 列表 ============ -->
+    <section data-page="org-content" class="p-6 space-y-4 hidden">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight text-slate-900">组织 API 列表</h1>
+          <p class="text-sm text-slate-500 mt-1">数据源：APIfox · 组织 API（中）· 共 12 个接口 / 4 个文档 · 上次拉取 25 分钟前</p>
+        </div>
+        <button class="btn-outline text-sm px-3 py-1.5 rounded-md flex items-center gap-1.5 flex-shrink-0" onclick="openApifoxConfig('org')">
+          <span>⚙</span><span>APIfox 配置</span>
+        </button>
+      </div>
+
+      <!-- Action bar -->
+      <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div class="p-3 flex flex-wrap gap-2">
+          <button data-action="orgPull" onclick="runScript('orgPull', this, 'orgStatusDrawer')" class="action-btn flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 hover:bg-slate-50 hover:border-indigo-300 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="action-icon text-indigo-500 w-4 flex justify-center" data-default="↓">↓</span>
+            <span>拉取 APIfox 文档</span>
+          </button>
+          <button data-action="orgExtract" onclick="runScript('orgExtract', this, 'orgStatusDrawer')" class="action-btn flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 hover:bg-slate-50 hover:border-indigo-300 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="action-icon text-indigo-500 w-4 flex justify-center" data-default="文">文</span>
+            <span>提取词条并翻译</span>
+          </button>
+          <button data-action="orgBuild" onclick="runScript('orgBuild', this, 'orgStatusDrawer')" class="action-btn flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 hover:bg-slate-50 hover:border-indigo-300 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="action-icon text-indigo-500 w-4 flex justify-center" data-default="✦">✦</span>
+            <span>生成 / 更新本地多语言文档</span>
+          </button>
+          <button data-action="orgPush" onclick="runScript('orgPush', this, 'orgStatusDrawer')" class="action-btn flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 hover:bg-slate-50 hover:border-indigo-300 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="action-icon text-indigo-500 w-4 flex justify-center" data-default="↑">↑</span>
+            <span>推送更新 APIfox 多语言文档</span>
+          </button>
+        </div>
+        <div id="orgStatusDrawer" class="border-t border-slate-200 hidden"></div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-lg p-3 flex items-center gap-3 flex-wrap">
+        <input id="orgSearch" type="text" placeholder="搜索接口 / 文档..." class="flex-1 min-w-[240px] text-sm px-3 py-1.5 border border-slate-200 rounded-md" />
+        <select id="orgTypeFilter" class="text-sm border border-slate-200 rounded-md px-2.5 py-1.5">
+          <option value="">全部类型</option><option value="api">接口</option><option value="doc">文档</option>
+        </select>
+        <select id="orgSchemeFilter" class="text-sm border border-slate-200 rounded-md px-2.5 py-1.5">
+          <option value="">全部鉴权方案</option><option value="appkey">AppKey + Sign</option><option value="none">未分配</option>
+        </select>
+        <button class="text-xs text-slate-500 hover:text-slate-700 px-2 py-1" onclick="resetOrgFilters()">重置</button>
+      </div>
+
+      <div class="space-y-3" id="orgContentGroups">
+        <!-- Groups injected by JS -->
+      </div>
+    </section>
+
+    <!-- ============ PAGE: 词条管理 ============ -->
+    <section data-page="i18n" class="p-6 space-y-4 hidden">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-900">词条管理</h1>
+        <p class="text-sm text-slate-500 mt-1">数据源 <code class="bg-slate-100 px-1 py-0.5 rounded text-xs">i18n/translations.json</code> · 共 <span id="i18nTotalCount">15</span> 个词条 · 已翻译 <span id="i18nDoneCount">12</span></p>
+      </div>
+
+      <!-- Filter -->
+      <div class="bg-white border border-slate-200 rounded-lg p-3 flex items-center gap-3 flex-wrap">
+        <input id="i18nSearch" type="text" placeholder="搜索词条 / 中文 / 英文..." class="flex-1 min-w-[280px] text-sm px-3 py-1.5 border border-slate-200 rounded-md" />
+        <select id="i18nStatusFilter" class="text-sm border border-slate-200 rounded-md px-2.5 py-1.5">
+          <option value="">全部状态</option>
+          <option value="done">已翻译</option>
+          <option value="none">未翻译</option>
+        </select>
+        <button class="text-xs text-slate-500 hover:text-slate-700 px-2 py-1" onclick="resetI18nFilter()">重置</button>
+      </div>
+
+      <!-- Translations table -->
+      <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-xs text-slate-500 uppercase tracking-wider">
+            <tr>
+              <th class="px-4 py-2.5 text-left w-[280px]">词条名称</th>
+              <th class="px-4 py-2.5 text-left">中文</th>
+              <th class="px-4 py-2.5 text-left">英文</th>
+              <th class="px-4 py-2.5 w-16"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100" id="i18nTableBody">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ PAGE: 预览 ============ -->
+    <section data-page="preview" class="p-6 space-y-4 hidden">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-900">预览</h1>
+        <p class="text-sm text-slate-500 mt-1">不同项目 × 语言下生成的文档页样式（Redoc 风格 · 仅样式 mockup）</p>
+      </div>
+
+      <!-- Preview Toolbar -->
+      <div class="bg-white border border-slate-200 rounded-lg p-3 flex items-center gap-4 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500">项目</span>
+          <div class="flex border border-slate-200 rounded-md overflow-hidden" id="previewProjectTabs">
+            <button class="px-3 py-1 text-sm bg-indigo-600 text-white" data-project="application">应用 API</button>
+            <button class="px-3 py-1 text-sm hover:bg-slate-50" data-project="organization">组织 API</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500">语言</span>
+          <div class="flex border border-slate-200 rounded-md overflow-hidden" id="previewLangTabs">
+            <button class="px-3 py-1 text-sm bg-indigo-600 text-white" data-lang="zh">中文</button>
+            <button class="px-3 py-1 text-sm hover:bg-slate-50" data-lang="en">English</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Redoc-style static mockup ===== -->
+      <div class="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm" style="font-family: 'Roboto', system-ui, sans-serif">
+        <div class="flex" style="height: 760px">
+
+          <!-- Sidebar -->
+          <aside class="w-[280px] border-r border-slate-200 bg-[#fafafa] overflow-y-auto flex-shrink-0">
+            <div class="p-4 border-b border-slate-200">
+              <div class="text-[14px] font-semibold text-slate-900" id="redocTitle">HAP 应用开放接口文档</div>
+              <div class="text-[11px] text-slate-500 mt-1">v1.0.0 · OpenAPI 3.0.1</div>
+            </div>
+            <div class="p-3 border-b border-slate-200">
+              <div class="relative">
+                <input type="text" placeholder="Search..." class="w-full text-[13px] px-2 py-1.5 pl-7 border border-slate-300 rounded bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+                <span class="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]">🔍</span>
+              </div>
+            </div>
+            <nav class="py-1 text-[13px]" id="redocNav">
+              <!-- Groups + endpoints injected by JS -->
+            </nav>
+          </aside>
+
+          <!-- Main split: content + code -->
+          <div class="flex-1 overflow-y-auto">
+            <div class="grid grid-cols-[1fr_420px] min-h-full">
+
+              <!-- Left: doc content -->
+              <div class="p-10">
+                <h1 class="text-[28px] font-light text-slate-900 mb-2" id="redocH1">HAP 应用开放接口文档</h1>
+                <div class="text-[13px] text-slate-500 mb-6">
+                  <span class="inline-block bg-slate-100 px-2 py-0.5 rounded font-mono text-slate-700 mr-2">v1.0.0</span>
+                  <span id="redocSubtitle">API Reference for HAP Application V3</span>
+                </div>
+
+                <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-1">SERVER</div>
+                <div class="font-mono text-[14px] text-slate-800 mb-8 bg-slate-50 border border-slate-200 px-3 py-2 rounded inline-block">host_api</div>
+
+                <hr class="my-8 border-slate-200" />
+
+                <!-- Endpoint section: 创建应用项分组 -->
+                <h2 class="text-[24px] font-light text-slate-900 mb-3" id="redocEndpointTitle">创建应用项分组</h2>
+                <div class="flex items-center gap-3 mb-4">
+                  <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded text-white" style="background: #186faf">POST</span>
+                  <span class="text-[13px] font-mono text-slate-700">/v3/app/sections/batchCreate</span>
+                </div>
+                <p class="text-[14px] text-slate-700 leading-relaxed mb-8" id="redocEndpointDesc">
+                  批量创建应用下的应用项分组。每次最多 50 个，按入参顺序返回创建结果。
+                </p>
+
+                <h3 class="text-[14px] font-semibold uppercase tracking-wider text-slate-500 mt-8 mb-3">Request</h3>
+                <div class="text-[12px] text-slate-500 uppercase tracking-wider font-semibold mb-2">Header Parameters</div>
+                <table class="w-full text-[14px] mb-8">
+                  <tbody>
+                    <tr class="border-t border-slate-200">
+                      <td class="py-3 align-top w-48">
+                        <div class="font-mono text-slate-800">HAP-Appkey</div>
+                        <div class="text-[12px] text-rose-600 mt-0.5">required</div>
+                        <div class="text-[12px] text-slate-500">string</div>
+                      </td>
+                      <td class="py-3 text-slate-700">HAP 应用密钥</td>
+                    </tr>
+                    <tr class="border-t border-slate-200">
+                      <td class="py-3 align-top">
+                        <div class="font-mono text-slate-800">HAP-Sign</div>
+                        <div class="text-[12px] text-rose-600 mt-0.5">required</div>
+                        <div class="text-[12px] text-slate-500">string</div>
+                      </td>
+                      <td class="py-3 text-slate-700">HAP 签名</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="text-[12px] text-slate-500 uppercase tracking-wider font-semibold mb-2">Request Body Schema: application/json</div>
+                <table class="w-full text-[14px] mb-8">
+                  <tbody>
+                    <tr class="border-t border-slate-200">
+                      <td class="py-3 align-top w-48">
+                        <div class="font-mono text-slate-800">appId</div>
+                        <div class="text-[12px] text-rose-600 mt-0.5">required</div>
+                        <div class="text-[12px] text-slate-500">string</div>
+                      </td>
+                      <td class="py-3 text-slate-700">应用 ID</td>
+                    </tr>
+                    <tr class="border-t border-slate-200">
+                      <td class="py-3 align-top">
+                        <div class="font-mono text-slate-800">items</div>
+                        <div class="text-[12px] text-rose-600 mt-0.5">required</div>
+                        <div class="text-[12px] text-slate-500">Array of objects</div>
+                      </td>
+                      <td class="py-3 text-slate-700">分组项数组，最多 50 个</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <h3 class="text-[14px] font-semibold uppercase tracking-wider text-slate-500 mt-8 mb-3">Responses</h3>
+                <div class="border-l-4 border-emerald-500 bg-emerald-50/40 px-4 py-2 mb-2">
+                  <div class="text-[13px] font-semibold text-emerald-700">200</div>
+                  <div class="text-[13px] text-slate-700">创建成功</div>
+                </div>
+                <div class="border-l-4 border-rose-400 bg-rose-50/40 px-4 py-2">
+                  <div class="text-[13px] font-semibold text-rose-700">400</div>
+                  <div class="text-[13px] text-slate-700">参数错误</div>
+                </div>
+              </div>
+
+              <!-- Right: code samples (dark panel) -->
+              <div class="bg-[#11171a] text-slate-100 overflow-y-auto">
+                <div class="p-6 sticky top-0">
+                  <div class="text-[11px] text-slate-400 uppercase tracking-wider mb-3 font-semibold">Request Sample</div>
+                  <div class="flex gap-1 mb-3 text-[11px]">
+                    <button class="px-2.5 py-1 rounded bg-slate-700 text-white">cURL</button>
+                    <button class="px-2.5 py-1 rounded text-slate-400 hover:text-slate-200">JavaScript</button>
+                    <button class="px-2.5 py-1 rounded text-slate-400 hover:text-slate-200">Python</button>
+                  </div>
+                  <pre class="text-[12px] font-mono text-slate-200 leading-relaxed bg-black/30 p-3 rounded overflow-x-auto"><code>curl --location \
+  --request POST \
+  'host_api/v3/app/sections/batchCreate' \
+  --header 'HAP-Appkey: YOUR_APP_KEY' \
+  --header 'HAP-Sign: YOUR_SIGN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "appId": "67abc...",
+    "items": [
+      {"name": "客户管理"},
+      {"name": "订单管理"}
+    ]
+  }'</code></pre>
+
+                  <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-6 mb-3 font-semibold">Response Sample <span class="ml-1 text-emerald-400">· 200</span></div>
+                  <pre class="text-[12px] font-mono text-slate-200 leading-relaxed bg-black/30 p-3 rounded overflow-x-auto"><code>{
+  "errorCode": 1,
+  "errorMsg": "success",
+  "data": {
+    "sectionIds": [
+      "abc123",
+      "def456"
+    ]
+  }
+}</code></pre>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="text-xs text-slate-400 text-center">↑ 此为视觉 mockup，实际效果由 Redoc 基于 openapi.yaml 渲染</div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAL: 从 APIfox 拉取 ============ -->
+<div id="pullModal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-xl w-[760px] max-h-[85vh] flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div>
+        <div class="font-semibold">从 APIfox 拉取差异</div>
+        <div class="text-xs text-slate-500 mt-0.5">应用 API (中文) · 上次拉取于 10 分钟前</div>
+      </div>
+      <button class="text-slate-400 hover:text-slate-700 text-xl leading-none" onclick="closeModal('pullModal')">×</button>
+    </div>
+
+    <div class="px-5 py-3 border-b border-slate-200 flex gap-2 text-sm">
+      <span class="tag tag-green">新增 5</span>
+      <span class="tag tag-blue">变更 3</span>
+      <span class="tag tag-rose">删除 2</span>
+      <span class="tag tag-gray">未变 132</span>
+    </div>
+
+    <div class="overflow-y-auto flex-1">
+      <!-- New APIs -->
+      <div class="px-5 py-3 bg-emerald-50/40">
+        <div class="text-xs font-medium text-emerald-700 uppercase tracking-wider mb-2">🆕 新增 5 个接口（默认不分配到任何鉴权方案）</div>
+        <div class="space-y-1.5 text-sm">
+          <div class="flex items-center gap-2 bg-white p-2 rounded border border-emerald-100">
+            <span class="tag method-post" style="font-family:monospace; min-width:42px; justify-content:center">POST</span>
+            <span class="font-mono text-xs text-slate-500">/v3/app/batchUpdateRows</span>
+            <span class="text-slate-700 flex-1">批量更新记录</span>
+          </div>
+          <div class="flex items-center gap-2 bg-white p-2 rounded border border-emerald-100">
+            <span class="tag method-get" style="font-family:monospace; min-width:42px; justify-content:center">GET</span>
+            <span class="font-mono text-xs text-slate-500">/v3/app/getRowHistory</span>
+            <span class="text-slate-700 flex-1">获取记录历史</span>
+          </div>
+          <div class="flex items-center gap-2 bg-white p-2 rounded border border-emerald-100">
+            <span class="tag method-post" style="font-family:monospace; min-width:42px; justify-content:center">POST</span>
+            <span class="font-mono text-xs text-slate-500">/v3/app/exportRows</span>
+            <span class="text-slate-700 flex-1">导出记录</span>
+          </div>
+          <div class="text-xs text-slate-500 pl-2">... 还有 2 个</div>
+        </div>
+      </div>
+
+      <!-- Changed APIs -->
+      <div class="px-5 py-3 border-t border-slate-200 bg-blue-50/40">
+        <div class="text-xs font-medium text-blue-700 uppercase tracking-wider mb-2">↻ 变更 3 个接口（字段变化不影响鉴权配置，仅需注意翻译可能 stale）</div>
+        <div class="space-y-1.5 text-sm">
+          <div class="flex items-center gap-2 bg-white p-2 rounded border border-blue-100">
+            <span class="tag method-post" style="font-family:monospace; min-width:42px; justify-content:center">POST</span>
+            <span class="font-mono text-xs text-slate-500">/v3/app/addRow</span>
+            <span class="text-slate-700 flex-1">创建记录</span>
+            <span class="text-xs text-slate-500">新增字段 controlId.description</span>
+          </div>
+          <div class="flex items-center gap-2 bg-white p-2 rounded border border-blue-100">
+            <span class="tag method-get" style="font-family:monospace; min-width:42px; justify-content:center">GET</span>
+            <span class="font-mono text-xs text-slate-500">/v3/app/getFilterRows</span>
+            <span class="text-slate-700 flex-1">获取记录列表</span>
+            <span class="text-xs text-slate-500">参数说明修改</span>
+          </div>
+          <div class="text-xs text-slate-500 pl-2">... 还有 1 个</div>
+        </div>
+      </div>
+
+      <!-- Deleted APIs (need confirmation) -->
+      <div class="px-5 py-3 border-t border-slate-200 bg-rose-50/40">
+        <div class="text-xs font-medium text-rose-700 uppercase tracking-wider mb-2">⚠ 删除 2 个接口（需要逐个确认）</div>
+        <div class="space-y-2 text-sm">
+          <div class="bg-white p-3 rounded border border-rose-100">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="tag method-post" style="font-family:monospace; min-width:42px; justify-content:center">POST</span>
+              <span class="font-mono text-xs text-slate-500">/v3/app/legacyImport</span>
+              <span class="text-slate-700 flex-1">遗留导入接口</span>
+            </div>
+            <div class="text-xs text-slate-500 mb-2">关联：3 个鉴权方案 · 2 个语言版本翻译</div>
+            <div class="flex gap-2">
+              <button class="text-xs px-2.5 py-1 rounded bg-rose-600 text-white">确认删除</button>
+              <button class="text-xs px-2.5 py-1 rounded border border-slate-200">保留（暂不删除）</button>
+            </div>
+          </div>
+          <div class="bg-white p-3 rounded border border-rose-100">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="tag method-get" style="font-family:monospace; min-width:42px; justify-content:center">GET</span>
+              <span class="font-mono text-xs text-slate-500">/v3/app/getOldStats</span>
+              <span class="text-slate-700 flex-1">旧版统计接口</span>
+            </div>
+            <div class="text-xs text-slate-500 mb-2">关联：2 个鉴权方案 · 1 个语言版本翻译</div>
+            <div class="flex gap-2">
+              <button class="text-xs px-2.5 py-1 rounded bg-rose-600 text-white">确认删除</button>
+              <button class="text-xs px-2.5 py-1 rounded border border-slate-200">保留（暂不删除）</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3 border-t border-slate-200 flex items-center justify-between">
+      <div class="text-xs text-slate-500">字段变化不影响鉴权配置，依赖 git 提交日志追溯</div>
+      <div class="flex gap-2">
+        <button class="btn-outline text-sm px-4 py-1.5 rounded-md" onclick="closeModal('pullModal')">取消</button>
+        <button class="btn-primary text-sm px-4 py-1.5 rounded-md font-medium" onclick="closeModal('pullModal')">应用拉取结果</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: 推送英文到 APIfox ============ -->
+<div id="pushModal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-xl w-[560px]">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between">
+      <div>
+        <div class="font-semibold">推送英文项目到 APIfox</div>
+        <div class="text-xs text-slate-500 mt-0.5">将以"覆盖"方式更新 APIfox 英文项目</div>
+      </div>
+      <button class="text-slate-400 hover:text-slate-700 text-xl leading-none ml-4" onclick="closeModal('pushModal')">×</button>
+    </div>
+    <div class="px-5 py-4 space-y-3 text-sm">
+      <div class="p-3 bg-amber-50 border border-amber-200 rounded-md text-amber-900">
+        <div class="font-medium mb-1">⚠ 注意：</div>
+        <ul class="list-disc pl-5 space-y-1 text-xs">
+          <li>本次推送会<strong>完全覆盖</strong> APIfox 上的英文项目内容</li>
+          <li>中文项目作为唯一数据源，本次操作不会影响中文项目</li>
+          <li>APIfox 上手动维护的 Saved Examples（测试用例）会被保留</li>
+        </ul>
+      </div>
+      <div class="flex justify-between items-center text-sm">
+        <span class="text-slate-500">目标项目</span>
+        <span class="font-medium">应用 API (英) · APIfox</span>
+      </div>
+      <div class="flex justify-between items-center text-sm">
+        <span class="text-slate-500">将推送接口数</span>
+        <span class="font-medium">142 个</span>
+      </div>
+      <div class="flex justify-between items-center text-sm">
+        <span class="text-slate-500">翻译完成度</span>
+        <span class="font-medium">78%（31 个接口的英文待补全）</span>
+      </div>
+    </div>
+    <div class="px-5 py-3 border-t border-slate-200 flex justify-end gap-2">
+      <button class="btn-outline text-sm px-4 py-1.5 rounded-md" onclick="closeModal('pushModal')">取消</button>
+      <button class="btn-primary text-sm px-4 py-1.5 rounded-md font-medium" onclick="closeModal('pushModal')">确认推送（覆盖）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: APIfox 配置 ============ -->
+<div id="apifoxConfigModal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-xl w-[540px]">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between">
+      <div>
+        <div class="font-semibold">APIfox 配置 · <span id="apifoxCfgProject">应用 API</span></div>
+        <div class="text-xs text-slate-500 mt-0.5">用于拉取中文模板和推送英文文档</div>
+      </div>
+      <button class="text-slate-400 hover:text-slate-700 text-xl leading-none ml-4" onclick="closeModal('apifoxConfigModal')">×</button>
+    </div>
+    <div class="px-5 py-5 space-y-4">
+      <div>
+        <label class="text-xs text-slate-500">中文模板项目 ID</label>
+        <input id="apifoxCfgZhId" class="w-full mt-1 text-sm font-mono px-3 py-2 border border-slate-200 rounded-md" placeholder="例如 a1b2c3d4-..." />
+        <div class="text-[11px] text-slate-400 mt-1">APIfox 上中文项目的 Project ID，<strong>拉取</strong>接口模板时使用</div>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">英文项目 ID</label>
+        <input id="apifoxCfgEnId" class="w-full mt-1 text-sm font-mono px-3 py-2 border border-slate-200 rounded-md" placeholder="例如 e5f6g7h8-..." />
+        <div class="text-[11px] text-slate-400 mt-1">APIfox 上英文项目的 Project ID，<strong>推送</strong>英文多语言文档时使用</div>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">个人密钥 (API Access Token)</label>
+        <div class="relative mt-1">
+          <input id="apifoxCfgToken" type="password" class="w-full text-sm font-mono px-3 py-2 pr-20 border border-slate-200 rounded-md" placeholder="ak-xxxxxxxxxxxxxxxx" />
+          <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-slate-700 px-2 py-1" onclick="toggleTokenVisibility()">
+            <span id="apifoxCfgTokenToggle">显示</span>
+          </button>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1">用于拉取和推送的身份验证；在 APIfox 个人设置 → Access Tokens 中生成</div>
+      </div>
+    </div>
+    <div class="px-5 py-3 border-t border-slate-200 flex justify-end gap-2 bg-slate-50/50">
+      <button class="btn-outline text-sm px-4 py-1.5 rounded-md" onclick="closeModal('apifoxConfigModal')">取消</button>
+      <button class="btn-primary text-sm px-4 py-1.5 rounded-md font-medium" onclick="closeModal('apifoxConfigModal')">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: 编辑鉴权方案 ============ -->
+<div id="schemeEditModal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-xl w-[480px]">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="font-semibold">编辑鉴权方案</div>
+      <button class="text-slate-400 hover:text-slate-700 text-xl leading-none" onclick="closeModal('schemeEditModal')">×</button>
+    </div>
+    <div class="px-5 py-5 space-y-4">
+      <div>
+        <label class="text-xs text-slate-500">方案名称</label>
+        <input id="schemeEditName" class="w-full mt-1 text-sm px-3 py-2 border border-slate-200 rounded-md" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">描述</label>
+        <textarea id="schemeEditDesc" class="w-full mt-1 text-sm px-3 py-2 border border-slate-200 rounded-md" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="px-5 py-3 border-t border-slate-200 flex justify-end gap-2 bg-slate-50/50">
+      <button class="btn-outline text-sm px-4 py-1.5 rounded-md" onclick="closeModal('schemeEditModal')">取消</button>
+      <button class="btn-primary text-sm px-4 py-1.5 rounded-md font-medium" onclick="closeModal('schemeEditModal')">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: 鉴权配置 (按接口) ============ -->
+<div id="authConfigModal" class="fixed inset-0 bg-slate-900/40 hidden items-center justify-center z-50">
+  <div class="bg-white rounded-lg shadow-xl w-[720px] max-h-[85vh] flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between">
+      <div>
+        <div class="text-xs text-slate-500" id="authCfgKind">接口</div>
+        <div class="font-semibold mt-0.5" id="authCfgTitle">创建记录</div>
+        <div class="text-xs text-slate-500 mt-0.5 font-mono" id="authCfgPath">POST /v3/app/addRow</div>
+      </div>
+      <button class="text-slate-400 hover:text-slate-700 text-xl leading-none ml-4" onclick="closeModal('authConfigModal')">×</button>
+    </div>
+
+    <!-- API mode body (with tabs + header params) -->
+    <div id="authCfgApiBody">
+    <div class="px-5 pt-3 border-b border-slate-200">
+      <div class="flex gap-1" id="authCfgTabs">
+        <button class="px-3 py-2 text-sm border-b-2 border-indigo-600 text-indigo-700 font-medium" data-cfg-scheme="appkey">AppKey + Sign</button>
+        <button class="px-3 py-2 text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700" data-cfg-scheme="pat">PAT</button>
+        <button class="px-3 py-2 text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700" data-cfg-scheme="oauth">OAuth 2.0</button>
+      </div>
+    </div>
+
+    <div class="px-5 py-4 overflow-y-auto flex-1 space-y-4">
+      <label class="flex items-center gap-2">
+        <input type="checkbox" checked id="cfgEnabled" />
+        <span class="text-sm">此接口启用 <span class="font-medium" id="cfgSchemeName">AppKey + Sign</span> 鉴权</span>
+      </label>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-sm font-medium">Header 参数</div>
+          <button class="text-xs text-indigo-600 hover:underline">+ 添加参数</button>
+        </div>
+        <div class="border border-slate-200 rounded-md overflow-hidden">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-xs text-slate-500">
+              <tr>
+                <th class="px-3 py-2 text-left">参数名</th>
+                <th class="px-3 py-2 text-left w-24">类型</th>
+                <th class="px-3 py-2 text-left w-16">必填</th>
+                <th class="px-3 py-2 text-left">说明</th>
+                <th class="px-3 py-2 w-8"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="cfgHeaderRows">
+              <tr>
+                <td class="px-3 py-2"><input value="HAP-Appkey" class="w-full text-xs font-mono px-2 py-1 border border-slate-200 rounded" /></td>
+                <td class="px-3 py-2"><select class="w-full text-xs px-1.5 py-1 border border-slate-200 rounded"><option>string</option><option>number</option><option>boolean</option></select></td>
+                <td class="px-3 py-2 text-center"><input type="checkbox" checked /></td>
+                <td class="px-3 py-2"><input value="应用的 AppKey" class="w-full text-xs px-2 py-1 border border-slate-200 rounded" /></td>
+                <td class="px-3 py-2 text-center text-slate-400 hover:text-rose-600 cursor-pointer">×</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2"><input value="HAP-Sign" class="w-full text-xs font-mono px-2 py-1 border border-slate-200 rounded" /></td>
+                <td class="px-3 py-2"><select class="w-full text-xs px-1.5 py-1 border border-slate-200 rounded"><option>string</option></select></td>
+                <td class="px-3 py-2 text-center"><input type="checkbox" checked /></td>
+                <td class="px-3 py-2"><input value="基于 AppKey + SecretKey + Timestamp 计算的签名" class="w-full text-xs px-2 py-1 border border-slate-200 rounded" /></td>
+                <td class="px-3 py-2 text-center text-slate-400 hover:text-rose-600 cursor-pointer">×</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2"><input value="X-Timestamp" class="w-full text-xs font-mono px-2 py-1 border border-slate-200 rounded" /></td>
+                <td class="px-3 py-2"><select class="w-full text-xs px-1.5 py-1 border border-slate-200 rounded"><option>number</option><option>string</option></select></td>
+                <td class="px-3 py-2 text-center"><input type="checkbox" checked /></td>
+                <td class="px-3 py-2"><input value="毫秒时间戳" class="w-full text-xs px-2 py-1 border border-slate-200 rounded" /></td>
+                <td class="px-3 py-2 text-center text-slate-400 hover:text-rose-600 cursor-pointer">×</td>
+              </tr>
+              <tr class="bg-amber-50/40">
+                <td class="px-3 py-2"><input value="X-Workspace-Id" class="w-full text-xs font-mono px-2 py-1 border border-amber-300 rounded" /></td>
+                <td class="px-3 py-2"><select class="w-full text-xs px-1.5 py-1 border border-amber-300 rounded"><option>string</option></select></td>
+                <td class="px-3 py-2 text-center"><input type="checkbox" /></td>
+                <td class="px-3 py-2"><input value="此接口需要工作区上下文（特殊）" class="w-full text-xs px-2 py-1 border border-amber-300 rounded" /></td>
+                <td class="px-3 py-2 text-center text-slate-400 hover:text-rose-600 cursor-pointer">×</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-xs text-slate-400 mt-2">说明：每个 API 在每种鉴权下都有独立的 Header 参数配置。同一鉴权下不同 API 的参数可以不同（如最后一行）。</div>
+      </div>
+    </div>
+    </div>
+
+    <!-- Doc mode body (simple scheme checkboxes) -->
+    <div id="authCfgDocBody" class="hidden px-5 py-5 overflow-y-auto flex-1">
+      <div class="text-sm font-medium mb-1">在哪些鉴权方案下展示此文档</div>
+      <div class="text-xs text-slate-500 mb-4">勾选后，此文档会出现在对应鉴权方案的文档站点中</div>
+      <div id="cfgDocSchemes" class="space-y-2">
+        <!-- checkboxes injected by JS -->
+      </div>
+    </div>
+
+    <div class="px-5 py-3 border-t border-slate-200 flex justify-end gap-2">
+      <button class="btn-outline text-sm px-4 py-1.5 rounded-md" onclick="closeModal('authConfigModal')">取消</button>
+      <button class="btn-primary text-sm px-4 py-1.5 rounded-md font-medium" onclick="closeModal('authConfigModal')">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Navigation =====
+function navigate(page) {
+  document.querySelectorAll('[data-page]').forEach(el => {
+    el.classList.toggle('hidden', el.dataset.page !== page);
+  });
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    el.classList.toggle('active', el.dataset.nav === page);
+  });
+}
+
+function openModal(id) {
+  const m = document.getElementById(id);
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+function closeModal(id) {
+  const m = document.getElementById(id);
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+// ===== Mock API data =====
+// 真实接口数据来源：/Users/mdy/APIDocument/application/openapi.yaml
+// host 字段：'api' (默认 host_api) / 'oauth_authorize' (host_oauth_authorize · 仅 OAuth 拉起授权用)
+const apis = [
+  // 应用
+  { name: '获取应用信息', method: 'GET', path: '/v3/app', group: '应用', schemes: ['appkey','pat','oauth'], host: 'api' },
+  { name: '创建应用项分组', method: 'POST', path: '/v3/app/sections/batchCreate', group: '应用', schemes: ['appkey'], host: 'api' },
+
+  // 工作表
+  { name: '获取工作表列表', method: 'GET', path: '/v3/app/worksheets/list', group: '工作表', schemes: ['appkey','pat','oauth'], host: 'api' },
+  { name: '新建工作表', method: 'POST', path: '/v3/app/worksheets', group: '工作表', schemes: ['appkey'], host: 'api' },
+  { name: '获取工作表结构信息', method: 'GET', path: '/v3/app/worksheets/{worksheet_id}', group: '工作表', schemes: ['appkey','pat','oauth'], host: 'api' },
+  { name: '更新工作表结构', method: 'PUT', path: '/v3/app/worksheets/{worksheet_id}', group: '工作表', schemes: ['appkey'], host: 'api' },
+  { name: '删除工作表', method: 'DELETE', path: '/v3/app/worksheets/{worksheet_id}', group: '工作表', schemes: ['appkey'], host: 'api' },
+
+  // 记录
+  { name: '获取行记录列表', method: 'POST', path: '/v3/app/worksheets/{worksheet_id}/rows/list', group: '记录', schemes: ['appkey','pat','oauth'], host: 'api' },
+  { name: '获取行记录详情', method: 'GET', path: '/v3/app/worksheets/{worksheet_id}/rows/{row_id}', group: '记录', schemes: ['appkey','pat','oauth'], host: 'api' },
+  { name: '新建行记录', method: 'POST', path: '/v3/app/worksheets/{worksheet_id}/rows', group: '记录', schemes: ['appkey','pat','oauth'], host: 'api' },
+  { name: '更新行记录', method: 'PUT', path: '/v3/app/worksheets/{worksheet_id}/rows/{row_id}', group: '记录', schemes: ['appkey','pat','oauth'], host: 'api' },
+  { name: '删除行记录', method: 'DELETE', path: '/v3/app/worksheets/{worksheet_id}/rows/{row_id}', group: '记录', schemes: ['appkey','pat','oauth'], host: 'api' },
+  { name: '批量新增行记录', method: 'POST', path: '/v3/app/worksheets/{worksheet_id}/rows/batch', group: '记录', schemes: ['appkey','pat'], host: 'api' },
+  { name: '获取关联记录', method: 'GET', path: '/v3/app/worksheets/{worksheet_id}/rows/{row_id}/relations/{field}', group: '记录', schemes: ['appkey','pat'], host: 'api' },
+  { name: '获取记录分享链接', method: 'GET', path: '/v3/app/worksheets/{worksheet_id}/rows/{row_id}/share-link', group: '记录', schemes: ['appkey'], host: 'api' },
+  { name: '获取行记录日志', method: 'GET', path: '/v3/app/worksheets/{worksheet_id}/rows/{row_id}/logs', group: '记录', schemes: ['appkey'], host: 'api' },
+  { name: '获取行记录讨论', method: 'GET', path: '/v3/app/worksheets/{worksheet_id}/rows/{row_id}/discussions', group: '记录', schemes: ['appkey'], host: 'api' },
+
+  // 选项集
+  { name: '获取选项集列表', method: 'GET', path: '/v3/app/optionsets', group: '选项集', schemes: ['appkey','pat'], host: 'api' },
+  { name: '创建选项集', method: 'POST', path: '/v3/app/optionsets', group: '选项集', schemes: ['appkey'], host: 'api' },
+  { name: '编辑选项集', method: 'PUT', path: '/v3/app/optionsets/{optionset_id}', group: '选项集', schemes: ['appkey'], host: 'api' },
+  { name: '停用选项集', method: 'DELETE', path: '/v3/app/optionsets/{optionset_id}', group: '选项集', schemes: ['appkey'], host: 'api' },
+
+  // 工作流
+  { name: '获取流程列表', method: 'GET', path: '/v3/app/workflow/processes', group: '工作流', schemes: ['appkey','pat'], host: 'api' },
+  { name: '获取流程详情', method: 'GET', path: '/v3/app/workflow/processes/{process_id}', group: '工作流', schemes: ['appkey','pat'], host: 'api' },
+  { name: '触发流程', method: 'POST', path: '/v3/app/workflow/hooks/{process_id}', group: '工作流', schemes: ['appkey'], host: 'api' },
+  { name: '获取审批流程执行列表', method: 'GET', path: '/v3/app/workflow/{worksheet_id}/rows/{row_id}/approval/list', group: '工作流', schemes: ['appkey'], host: 'api' },
+
+  // 角色
+  { name: '获取角色列表', method: 'GET', path: '/v3/app/roles', group: '角色', schemes: ['appkey','pat'], host: 'api' },
+  { name: '创建角色', method: 'POST', path: '/v3/app/roles', group: '角色', schemes: ['appkey'], host: 'api' },
+  { name: '获取角色详情', method: 'GET', path: '/v3/app/roles/{role_id}', group: '角色', schemes: ['appkey','pat'], host: 'api' },
+  { name: '删除角色', method: 'DELETE', path: '/v3/app/roles/{role_id}', group: '角色', schemes: ['appkey'], host: 'api' },
+  { name: '添加角色成员', method: 'POST', path: '/v3/app/roles/{role_id}/members', group: '角色', schemes: ['appkey'], host: 'api' },
+  { name: '移除角色成员', method: 'DELETE', path: '/v3/app/roles/{role_id}/members', group: '角色', schemes: ['appkey'], host: 'api' },
+
+  // 公共
+  { name: '查找成员', method: 'POST', path: '/v3/users/lookup', group: '公共', schemes: ['appkey','pat','oauth'], host: 'api' },
+  { name: '查找部门', method: 'POST', path: '/v3/departments/lookup', group: '公共', schemes: ['appkey','pat'], host: 'api' },
+  { name: '获取地区信息', method: 'GET', path: '/v3/regions', group: '公共', schemes: ['appkey','pat','oauth'], host: 'api' },
+
+  // 知识库
+  { name: '获取应用下知识库列表', method: 'GET', path: '/v3/app/knowledge/list', group: '知识库', schemes: ['appkey'], host: 'api' },
+  { name: '知识库检索', method: 'POST', path: '/v3/app/knowledge/search', group: '知识库', schemes: ['appkey','pat'], host: 'api' },
+
+  // 授权（OAuth 流程，仅 OAuth 鉴权可见；/oauth/authorize 用特殊 host）
+  { name: '构造授权地址', method: 'GET', path: '/oauth/authorize', group: '授权', schemes: ['oauth'], host: 'oauth_authorize' },
+  { name: '获取 access_token', method: 'POST', path: '/oauth/access_token', group: '授权', schemes: ['oauth'], host: 'api' },
+  { name: '刷新 access_token', method: 'POST', path: '/oauth/refresh_token', group: '授权', schemes: ['oauth'], host: 'api' },
+];
+
+const schemeLabels = { appkey: 'AppKey+Sign', pat: 'PAT', oauth: 'OAuth' };
+const hostLabels = {
+  api: { label: 'host_api', cls: 'bg-slate-100 text-slate-500' },
+  oauth_authorize: { label: 'host_oauth_authorize', cls: 'bg-fuchsia-50 text-fuchsia-700' },
+};
+
+// ===== Mock content data (docs per project) =====
+const appDocs = [
+  { name: '快速开始', file: 'getting-started.md', cat: '入门', schemes: ['appkey','pat','oauth'] },
+  { name: '鉴权说明 · AppKey + Sign', file: 'auth-appkey.md', cat: '入门', schemes: ['appkey'] },
+  { name: '鉴权说明 · PAT', file: 'auth-pat.md', cat: '入门', schemes: ['pat'] },
+  { name: '鉴权说明 · OAuth 2.0', file: 'auth-oauth.md', cat: '入门', schemes: ['oauth'] },
+  { name: 'host 变量与请求地址', file: 'host-variables.md', cat: '概念', schemes: ['appkey','pat','oauth'] },
+  { name: '字段类型说明', file: 'field-types.md', cat: '概念', schemes: ['appkey','pat','oauth'] },
+  { name: '错误码表', file: 'error-codes.md', cat: '参考', schemes: ['appkey','pat','oauth'] },
+];
+
+const orgApis = [
+  { name: '获取组织信息', method: 'GET', path: '/v3/org', group: '组织', schemes: ['appkey'], host: 'api' },
+  { name: '获取成员列表', method: 'GET', path: '/v3/org/members', group: '成员', schemes: ['appkey'], host: 'api' },
+  { name: '邀请成员', method: 'POST', path: '/v3/org/members', group: '成员', schemes: ['appkey'], host: 'api' },
+  { name: '移除成员', method: 'DELETE', path: '/v3/org/members/{user_id}', group: '成员', schemes: ['appkey'], host: 'api' },
+  { name: '获取部门列表', method: 'GET', path: '/v3/org/departments', group: '部门', schemes: ['appkey'], host: 'api' },
+  { name: '创建部门', method: 'POST', path: '/v3/org/departments', group: '部门', schemes: ['appkey'], host: 'api' },
+  { name: '更新部门', method: 'PUT', path: '/v3/org/departments/{department_id}', group: '部门', schemes: ['appkey'], host: 'api' },
+  { name: '删除部门', method: 'DELETE', path: '/v3/org/departments/{department_id}', group: '部门', schemes: ['appkey'], host: 'api' },
+  { name: '获取组织应用列表', method: 'GET', path: '/v3/org/apps', group: '应用', schemes: ['appkey'], host: 'api' },
+  { name: '查找成员', method: 'POST', path: '/v3/users/lookup', group: '公共', schemes: ['appkey'], host: 'api' },
+  { name: '查找部门', method: 'POST', path: '/v3/departments/lookup', group: '公共', schemes: ['appkey'], host: 'api' },
+  { name: '获取地区信息', method: 'GET', path: '/v3/regions', group: '公共', schemes: ['appkey'], host: 'api' },
+];
+
+const orgDocs = [
+  { name: '快速开始', file: 'getting-started.md', cat: '入门', schemes: ['appkey'] },
+  { name: '鉴权说明 · AppKey + Sign', file: 'auth-appkey.md', cat: '入门', schemes: ['appkey'] },
+  { name: 'host 变量与请求地址', file: 'host-variables.md', cat: '概念', schemes: ['appkey'] },
+  { name: '错误码表', file: 'error-codes.md', cat: '参考', schemes: ['appkey'] },
+];
+
+function renderContentRow(item, project) {
+  const isDoc = !item.method;
+  const subtitle = item.path || item.file;
+  const safeName = item.name.replace(/'/g, "\\'");
+  const safeSubtitle = subtitle.replace(/'/g, "\\'");
+  const prefix = isDoc ? 'DOC' : item.method;
+  const schemesJs = JSON.stringify(item.schemes).replace(/"/g, '&quot;');
+  // 非默认 host 才显示 host 标记（默认 host_api 不显示，避免噪音）
+  const hostBadge = (!isDoc && item.host && item.host !== 'api' && hostLabels[item.host])
+    ? `<span class="${hostLabels[item.host].cls}" style="padding:1px 6px; font-size:10px; font-family:monospace; border-radius:4px; font-weight:500" title="此接口使用 ${hostLabels[item.host].label} host 变量">${hostLabels[item.host].label}</span>`
+    : '';
+  return `
+    <div class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 text-sm">
+      ${isDoc
+        ? `<span class="tag tag-gray" style="font-family:monospace; min-width:46px; justify-content:center; font-size:11px">DOC</span>`
+        : `<span class="tag method-${item.method.toLowerCase()}" style="font-family:monospace; min-width:46px; justify-content:center; font-size:11px">${item.method}</span>`}
+      <div class="flex-1 min-w-0">
+        <div class="font-medium text-slate-800">${item.name}</div>
+        <div class="text-xs text-slate-500 font-mono mt-0.5 truncate">${subtitle}</div>
+      </div>
+      ${hostBadge}
+      <div class="flex items-center gap-1 flex-shrink-0">
+        ${item.schemes.length === 0
+          ? '<span class="text-xs text-amber-600">未分配</span>'
+          : item.schemes.map(s => `<span class="tag tag-violet" style="padding:1px 6px; font-size:10px">${schemeLabels[s]}</span>`).join('')}
+      </div>
+      <button class="text-xs px-2 py-1 rounded border border-slate-200 hover:bg-slate-100 hover:border-slate-300 text-slate-600 flex-shrink-0" onclick="openAuthConfig('${safeName}', '${safeSubtitle}', '${prefix}', '${project}', ${schemesJs})">鉴权 ⚙</button>
+    </div>
+  `;
+}
+
+function applyFilters(items, filter) {
+  return items.filter(item => {
+    const isDoc = !item.method;
+    if (filter.search) {
+      const q = filter.search.toLowerCase();
+      const hay = (item.name + ' ' + (item.path || item.file || '')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (filter.type === 'api' && isDoc) return false;
+    if (filter.type === 'doc' && !isDoc) return false;
+    if (filter.scheme === 'none') {
+      if (item.schemes.length > 0) return false;
+    } else if (filter.scheme) {
+      if (!item.schemes.includes(filter.scheme)) return false;
+    }
+    if (filter.i18n && item.i18n !== filter.i18n) return false;
+    return true;
+  });
+}
+
+function renderContent(containerId, docs, apiList, filter, project) {
+  filter = filter || {};
+  const fDocs = applyFilters(docs, filter);
+  const fApis = applyFilters(apiList, filter);
+  const groups = {};
+  if (fDocs.length > 0) groups['文档'] = fDocs;
+  fApis.forEach(a => {
+    const key = '接口 · ' + a.group;
+    (groups[key] ||= []).push(a);
+  });
+  const container = document.getElementById(containerId);
+  if (Object.keys(groups).length === 0) {
+    container.innerHTML = `<div class="bg-white border border-slate-200 rounded-lg p-8 text-center text-sm text-slate-500">没有匹配的接口或文档</div>`;
+    return;
+  }
+  container.innerHTML = Object.entries(groups).map(([groupName, items]) => `
+    <details open class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <summary class="flex items-center gap-2 px-4 py-3 bg-slate-50/60 border-b border-slate-200 hover:bg-slate-100/60">
+        <span class="chev text-slate-400">▸</span>
+        <span class="font-medium text-slate-800">${groupName}</span>
+        <span class="text-xs text-slate-500">${items.length} 项</span>
+      </summary>
+      <div class="divide-y divide-slate-100">
+        ${items.map(it => renderContentRow(it, project)).join('')}
+      </div>
+    </details>
+  `).join('');
+}
+
+const appFilter = { search: '', type: '', scheme: '', i18n: '' };
+const orgFilter = { search: '', type: '', scheme: '', i18n: '' };
+
+function refreshApp() { renderContent('appContentGroups', appDocs, apis, appFilter, 'app'); }
+function refreshOrg() { renderContent('orgContentGroups', orgDocs, orgApis, orgFilter, 'org'); }
+
+function wireFilter(elId, key, filter, refresh) {
+  const el = document.getElementById(elId);
+  const eventName = el.tagName === 'INPUT' ? 'input' : 'change';
+  el.addEventListener(eventName, () => { filter[key] = el.value; refresh(); });
+}
+
+wireFilter('appSearch', 'search', appFilter, refreshApp);
+wireFilter('appTypeFilter', 'type', appFilter, refreshApp);
+wireFilter('appSchemeFilter', 'scheme', appFilter, refreshApp);
+wireFilter('orgSearch', 'search', orgFilter, refreshOrg);
+wireFilter('orgTypeFilter', 'type', orgFilter, refreshOrg);
+wireFilter('orgSchemeFilter', 'scheme', orgFilter, refreshOrg);
+
+function resetAppFilters() {
+  appFilter.search = appFilter.type = appFilter.scheme = appFilter.i18n = '';
+  ['appSearch','appTypeFilter','appSchemeFilter'].forEach(id => document.getElementById(id).value = '');
+  refreshApp();
+}
+function resetOrgFilters() {
+  orgFilter.search = orgFilter.type = orgFilter.scheme = orgFilter.i18n = '';
+  ['orgSearch','orgTypeFilter','orgSchemeFilter'].forEach(id => document.getElementById(id).value = '');
+  refreshOrg();
+}
+
+// ===== Scheme edit modal =====
+// ===== Action scripts (simulated for demo) =====
+const ACTION_SCRIPTS = {
+  // ===== 应用 API 列表 =====
+  appPull: {
+    title: '拉取 APIfox 应用 API 文档',
+    steps: [
+      ['info',    '正在连接 APIfox...'],
+      ['info',    '认证通过，session_id = api_fox_xxx'],
+      ['info',    '拉取项目结构：应用 API（中文）'],
+      ['info',    '解析 39 个接口、7 个文档'],
+      ['info',    '对比本地仓库 application/apis/ ...'],
+      ['warn',    '检测到差异：新增 5 / 变更 3 / 删除 2'],
+      ['info',    '写入本地：application/apis/*.yaml (34 个)'],
+      ['info',    '写入本地：application/apis/_new/*.yaml (5 个)'],
+      ['success', '✓ 同步完成，耗时 6.2s'],
+    ],
+    summary: '39 个接口同步成功 · 新增 5、变更 3、待确认删除 2',
+  },
+  appExtract: {
+    title: '提取应用 API 词条并翻译',
+    steps: [
+      ['info',    '扫描中文字段：interface name / description / params / responses ...'],
+      ['info',    '应用 API：扫描 39 个接口 + 7 个文档'],
+      ['info',    '提取词条：新增 18 个 / 已存在 892 个'],
+      ['info',    '调用 AI 翻译引擎 (Claude Sonnet 4.5)...'],
+      ['info',    '翻译进度：24 / 24 完成'],
+      ['info',    '写入：i18n/application/en.json'],
+      ['success', '✓ 翻译完成，翻译覆盖率 78% → 93%'],
+    ],
+    summary: '新增 18 条翻译 · 覆盖率提升 15%',
+  },
+  appBuild: {
+    title: '生成 / 更新应用本地多语言文档',
+    steps: [
+      ['info',    '加载模板：application/templates/'],
+      ['info',    '加载词条：i18n/application/{zh,en}.json'],
+      ['info',    '为每个鉴权方案 × 语言生成文档站点：'],
+      ['info',    '  → 应用 / AppKey + Sign / zh-CN'],
+      ['info',    '  → 应用 / AppKey + Sign / en-US'],
+      ['info',    '  → 应用 / PAT / zh-CN'],
+      ['info',    '  → 应用 / PAT / en-US'],
+      ['info',    '  → 应用 / OAuth 2.0 / zh-CN'],
+      ['info',    '  → 应用 / OAuth 2.0 / en-US'],
+      ['info',    '执行静态站点构建 (vitepress build)...'],
+      ['info',    '输出：dist/app/* (6 个站点)'],
+      ['success', '✓ 本地生成完成，6 个站点已就绪'],
+    ],
+    summary: '6 个本地站点生成成功 · 3 鉴权 × 2 语言',
+  },
+  appPush: {
+    title: '推送应用 API 多语言文档到 APIfox',
+    steps: [
+      ['info',    '正在连接 APIfox...'],
+      ['info',    '准备推送内容：应用 API 英文版本'],
+      ['info',    '从本地 dist/app/en/ 读取 OpenAPI Spec...'],
+      ['info',    '推送 → APIfox 项目「应用 API (English)」'],
+      ['info',    '覆盖更新接口：142 个'],
+      ['info',    '覆盖更新文档：6 个'],
+      ['info',    '保留 APIfox 上的 Saved Examples'],
+      ['success', '✓ 推送完成，APIfox 应用 API 英文项目已更新'],
+    ],
+    summary: '39 个接口 + 7 个文档已推送到 APIfox 英文项目',
+  },
+
+  // ===== 组织 API 列表 =====
+  orgPull: {
+    title: '拉取 APIfox 组织 API 文档',
+    steps: [
+      ['info',    '正在连接 APIfox...'],
+      ['info',    '认证通过'],
+      ['info',    '拉取项目结构：组织 API（中文）'],
+      ['info',    '解析 12 个接口、4 个文档'],
+      ['info',    '对比本地仓库 organization/apis/ ...'],
+      ['success', '所有接口与本地一致，无变更'],
+      ['success', '✓ 同步完成，耗时 3.8s'],
+    ],
+    summary: '12 个接口已是最新，无变更',
+  },
+  orgExtract: {
+    title: '提取组织 API 词条并翻译',
+    steps: [
+      ['info',    '扫描中文字段：interface name / description / params / responses ...'],
+      ['info',    '组织 API：扫描 12 个接口 + 4 个文档'],
+      ['info',    '提取词条：新增 5 个 / 已存在 318 个'],
+      ['info',    '调用 AI 翻译引擎 (Claude Sonnet 4.5)...'],
+      ['info',    '翻译进度：8 / 8 完成'],
+      ['info',    '写入：i18n/organization/en.json'],
+      ['success', '✓ 翻译完成，翻译覆盖率 85% → 96%'],
+    ],
+    summary: '新增 5 条翻译 · 覆盖率提升 11%',
+  },
+  orgBuild: {
+    title: '生成 / 更新组织本地多语言文档',
+    steps: [
+      ['info',    '加载模板：organization/templates/'],
+      ['info',    '加载词条：i18n/organization/{zh,en}.json'],
+      ['info',    '为每个鉴权方案 × 语言生成文档站点：'],
+      ['info',    '  → 组织 / AppKey + Sign / zh-CN'],
+      ['info',    '  → 组织 / AppKey + Sign / en-US'],
+      ['info',    '执行静态站点构建 (vitepress build)...'],
+      ['info',    '输出：dist/org/* (2 个站点)'],
+      ['success', '✓ 本地生成完成，2 个站点已就绪'],
+    ],
+    summary: '2 个本地站点生成成功 · 1 鉴权 × 2 语言',
+  },
+  orgPush: {
+    title: '推送组织 API 多语言文档到 APIfox',
+    steps: [
+      ['info',    '正在连接 APIfox...'],
+      ['info',    '准备推送内容：组织 API 英文版本'],
+      ['info',    '从本地 dist/org/en/ 读取 OpenAPI Spec...'],
+      ['info',    '推送 → APIfox 项目「组织 API (English)」'],
+      ['info',    '覆盖更新接口：86 个'],
+      ['info',    '覆盖更新文档：4 个'],
+      ['info',    '保留 APIfox 上的 Saved Examples'],
+      ['success', '✓ 推送完成，APIfox 组织 API 英文项目已更新'],
+    ],
+    summary: '12 个接口 + 4 个文档已推送到 APIfox 英文项目',
+  },
+};
+
+let runningAction = null;
+let runningDrawerId = null;
+
+function runScript(id, btn, drawerId) {
+  if (runningAction) return;
+  const cfg = ACTION_SCRIPTS[id];
+  if (!cfg) return;
+  runningAction = id;
+  runningDrawerId = drawerId;
+
+  // disable all action buttons
+  document.querySelectorAll('.action-btn').forEach(b => {
+    b.disabled = true;
+    if (b === btn) {
+      const ic = b.querySelector('.action-icon');
+      ic.innerHTML = '<span class="inline-block w-3.5 h-3.5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></span>';
+    }
+  });
+
+  // Render status panel into the target drawer
+  const drawer = document.getElementById(drawerId);
+  drawer.classList.remove('hidden');
+  drawer.innerHTML = `
+    <div class="px-4 py-2.5 border-b border-slate-100 flex items-center gap-2 bg-slate-50">
+      <span class="status-icon inline-flex w-4 h-4 items-center justify-center">
+        <span class="w-3.5 h-3.5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></span>
+      </span>
+      <span class="status-title font-medium text-sm flex-1">正在执行 · ${cfg.title}</span>
+      <span class="status-meta text-xs text-slate-500"></span>
+      <button class="status-close text-slate-400 hover:text-slate-700 text-lg leading-none px-1" title="关闭">×</button>
+    </div>
+    <div class="status-logs px-4 py-3 bg-slate-900 text-slate-100 text-[11px] font-mono space-y-0.5 max-h-[220px] overflow-y-auto leading-relaxed"></div>
+  `;
+  drawer.querySelector('.status-close').onclick = () => closeStatus(drawerId);
+
+  const logs = drawer.querySelector('.status-logs');
+  const title = drawer.querySelector('.status-title');
+  const icon = drawer.querySelector('.status-icon');
+  const meta = drawer.querySelector('.status-meta');
+
+  const now = () => new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  let i = 0;
+  const tick = () => {
+    if (i >= cfg.steps.length) {
+      icon.innerHTML = '<span class="text-emerald-500 font-bold">✓</span>';
+      title.innerText = '已完成 · ' + cfg.title;
+      meta.innerText = cfg.summary;
+      document.querySelectorAll('.action-btn').forEach(b => {
+        b.disabled = false;
+        const ic = b.querySelector('.action-icon');
+        ic.innerHTML = ic.dataset.default;
+      });
+      runningAction = null;
+      runningDrawerId = null;
+      return;
+    }
+    const [level, text] = cfg.steps[i];
+    const cls = level === 'success' ? 'text-emerald-400' : level === 'warn' ? 'text-amber-400' : 'text-slate-300';
+    const line = document.createElement('div');
+    line.className = cls;
+    line.innerHTML = `<span class="text-slate-500">[${now()}]</span> ${text}`;
+    logs.appendChild(line);
+    logs.scrollTop = logs.scrollHeight;
+    i++;
+    setTimeout(tick, 280 + Math.random() * 280);
+  };
+  setTimeout(tick, 200);
+}
+
+function closeStatus(drawerId) {
+  if (runningAction) return;
+  document.getElementById(drawerId).classList.add('hidden');
+}
+
+// ===== APIfox config per project =====
+const APIFOX_CONFIG = {
+  app: { zhId: 'a1b2c3d4-app-zh-3e8a91b2', enId: 'e5f6g7h8-app-en-7c2d8f5a', token: 'ak-1d4f5a6b7c8d9e0f' },
+  org: { zhId: 'a1b2c3d4-org-zh-9f4b3a72', enId: 'e5f6g7h8-org-en-2d6e1c89', token: 'ak-1d4f5a6b7c8d9e0f' },
+};
+function openApifoxConfig(project) {
+  const cfg = APIFOX_CONFIG[project] || APIFOX_CONFIG.app;
+  document.getElementById('apifoxCfgProject').innerText = project === 'org' ? '组织 API' : '应用 API';
+  document.getElementById('apifoxCfgZhId').value = cfg.zhId;
+  document.getElementById('apifoxCfgEnId').value = cfg.enId;
+  document.getElementById('apifoxCfgToken').value = cfg.token;
+  // reset token visibility
+  document.getElementById('apifoxCfgToken').type = 'password';
+  document.getElementById('apifoxCfgTokenToggle').innerText = '显示';
+  openModal('apifoxConfigModal');
+}
+function toggleTokenVisibility() {
+  const inp = document.getElementById('apifoxCfgToken');
+  const tog = document.getElementById('apifoxCfgTokenToggle');
+  if (inp.type === 'password') { inp.type = 'text'; tog.innerText = '隐藏'; }
+  else { inp.type = 'password'; tog.innerText = '显示'; }
+}
+
+function openSchemeEdit(name, desc) {
+  document.getElementById('schemeEditName').value = name;
+  document.getElementById('schemeEditDesc').value = desc;
+  openModal('schemeEditModal');
+}
+
+// ===== Copy URL to clipboard =====
+function copyText(text, btn) {
+  const showSuccess = () => {
+    const icon = btn.querySelector('.copy-icon');
+    const label = btn.querySelector('.copy-label');
+    const origIcon = icon.innerText;
+    const origLabel = label.innerText;
+    icon.innerText = '✓';
+    label.innerText = '已复制';
+    btn.classList.add('text-emerald-600');
+    setTimeout(() => {
+      icon.innerText = origIcon;
+      label.innerText = origLabel;
+      btn.classList.remove('text-emerald-600');
+    }, 1200);
+  };
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(showSuccess).catch(() => fallbackCopy(text, showSuccess));
+  } else {
+    fallbackCopy(text, showSuccess);
+  }
+}
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); cb && cb(); } catch {}
+  document.body.removeChild(ta);
+}
+
+// ===== Preview (Redoc-style static mockup) =====
+let previewProject = 'application';
+let previewLang = 'zh';
+
+const REDOC_TEXTS = {
+  application: {
+    zh: {
+      title: 'HAP 应用开放接口文档',
+      subtitle: 'API Reference for HAP Application V3',
+      epTitle: '创建应用项分组',
+      epDesc: '批量创建应用下的应用项分组。每次最多 50 个，按入参顺序返回创建结果。',
+    },
+    en: {
+      title: 'HAP Application API Reference',
+      subtitle: 'OpenAPI Spec for HAP Application V3',
+      epTitle: 'Batch create app sections',
+      epDesc: 'Batch create sections under an application. Up to 50 per request, returned in input order.',
+    },
+  },
+  organization: {
+    zh: {
+      title: 'HAP 组织开放接口文档',
+      subtitle: 'API Reference for HAP Organization V3',
+      epTitle: '创建部门',
+      epDesc: '在组织下创建一个新部门，可指定上级部门 ID。',
+    },
+    en: {
+      title: 'HAP Organization API Reference',
+      subtitle: 'OpenAPI Spec for HAP Organization V3',
+      epTitle: 'Create department',
+      epDesc: 'Create a new department under the organization, optionally under a parent department.',
+    },
+  },
+};
+
+const METHOD_COLOR = {
+  GET:    { bg: '#ebf5eb', text: '#2f8132' },
+  POST:   { bg: '#eaf5ff', text: '#186faf' },
+  PUT:    { bg: '#fff5e6', text: '#cb8b00' },
+  DELETE: { bg: '#fdecec', text: '#cc3333' },
+  PATCH:  { bg: '#f3e8ff', text: '#7e22ce' },
+};
+
+function renderRedocSidebar() {
+  const src = previewProject === 'application' ? apis : orgApis;
+  // 按 group 分组
+  const groups = {};
+  src.forEach(api => { (groups[api.group] ||= []).push(api); });
+  const html = Object.entries(groups).map(([g, items]) => `
+    <div class="px-4 pt-3 pb-1 text-[10px] uppercase tracking-wider text-slate-500 font-semibold">${g}</div>
+    ${items.map((a, i) => {
+      const c = METHOD_COLOR[a.method] || METHOD_COLOR.GET;
+      const active = g === '应用' && i === 1 ? 'bg-indigo-50 border-l-2 border-indigo-600' : 'hover:bg-slate-200/60 border-l-2 border-transparent';
+      return `
+        <a class="flex items-center gap-2 px-3 py-1 text-slate-700 ${active}">
+          <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border" style="color:${c.text}; background:${c.bg}; border-color:${c.bg}">${a.method}</span>
+          <span class="text-[12px] truncate">${a.name}</span>
+        </a>
+      `;
+    }).join('')}
+  `).join('');
+  document.getElementById('redocNav').innerHTML = html;
+}
+
+function updateRedocLabels() {
+  const t = REDOC_TEXTS[previewProject][previewLang];
+  document.getElementById('redocTitle').innerText = t.title;
+  document.getElementById('redocH1').innerText = t.title;
+  document.getElementById('redocSubtitle').innerText = t.subtitle;
+  document.getElementById('redocEndpointTitle').innerText = t.epTitle;
+  document.getElementById('redocEndpointDesc').innerText = t.epDesc;
+}
+
+document.getElementById('previewProjectTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-project]');
+  if (!btn) return;
+  previewProject = btn.dataset.project;
+  document.querySelectorAll('#previewProjectTabs [data-project]').forEach(b => {
+    const active = b === btn;
+    b.classList.toggle('bg-indigo-600', active);
+    b.classList.toggle('text-white', active);
+    b.classList.toggle('hover:bg-slate-50', !active);
+  });
+  renderRedocSidebar();
+  updateRedocLabels();
+});
+
+document.getElementById('previewLangTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-lang]');
+  if (!btn) return;
+  previewLang = btn.dataset.lang;
+  document.querySelectorAll('#previewLangTabs [data-lang]').forEach(b => {
+    const active = b === btn;
+    b.classList.toggle('bg-indigo-600', active);
+    b.classList.toggle('text-white', active);
+    b.classList.toggle('hover:bg-slate-50', !active);
+  });
+  updateRedocLabels();
+});
+
+renderRedocSidebar();
+updateRedocLabels();
+
+// ===== Per-API / per-Doc auth config modal =====
+const PROJECT_SCHEMES = {
+  app: [
+    { id: 'appkey', label: 'AppKey + Sign' },
+    { id: 'pat',    label: 'PAT' },
+    { id: 'oauth',  label: 'OAuth 2.0' },
+  ],
+  org: [
+    { id: 'appkey', label: 'AppKey + Sign' },
+  ],
+};
+
+function openAuthConfig(name, pathOrFile, prefix, project, currentSchemes) {
+  const isDoc = prefix === 'DOC';
+  document.getElementById('authCfgKind').innerText = isDoc ? '文档' : '接口';
+  document.getElementById('authCfgTitle').innerText = name;
+  document.getElementById('authCfgPath').innerText = isDoc ? pathOrFile : (prefix + ' ' + pathOrFile);
+
+  const apiBody = document.getElementById('authCfgApiBody');
+  const docBody = document.getElementById('authCfgDocBody');
+  if (isDoc) {
+    apiBody.classList.add('hidden');
+    docBody.classList.remove('hidden');
+    // 渲染当前 project 的鉴权列表
+    const schemes = PROJECT_SCHEMES[project] || PROJECT_SCHEMES.app;
+    const enabledSet = new Set(currentSchemes || []);
+    const projectLabel = project === 'org' ? '组织 API' : '应用 API';
+    const projectTagCls = project === 'org' ? 'tag-green' : 'tag-blue';
+    document.getElementById('cfgDocSchemes').innerHTML = schemes.map(s => `
+      <label class="flex items-center gap-3 px-3 py-2.5 border border-slate-200 rounded-md hover:bg-slate-50 hover:border-slate-300 cursor-pointer">
+        <input type="checkbox" ${enabledSet.has(s.id) ? 'checked' : ''} />
+        <span class="tag ${projectTagCls}" style="padding:1px 6px; font-size:11px">${projectLabel}</span>
+        <span class="text-sm flex-1">${s.label}</span>
+      </label>
+    `).join('');
+  } else {
+    apiBody.classList.remove('hidden');
+    docBody.classList.add('hidden');
+  }
+  openModal('authConfigModal');
+}
+
+document.getElementById('authCfgTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-cfg-scheme]');
+  if (!btn) return;
+  document.querySelectorAll('#authCfgTabs [data-cfg-scheme]').forEach(b => {
+    const active = b === btn;
+    b.classList.toggle('border-indigo-600', active);
+    b.classList.toggle('text-indigo-700', active);
+    b.classList.toggle('font-medium', active);
+    b.classList.toggle('border-transparent', !active);
+    b.classList.toggle('text-slate-500', !active);
+  });
+  const labels = { appkey: 'AppKey + Sign', pat: 'PAT', oauth: 'OAuth 2.0' };
+  document.getElementById('cfgSchemeName').innerText = labels[btn.dataset.cfgScheme];
+});
+
+// ===== 词条管理 =====
+const I18N_ENTRIES = [
+  { key: '创建应用项分组',     zh: '创建应用项分组',     en: 'Batch create app sections' },
+  { key: '获取应用信息',       zh: '获取应用信息',       en: 'Get application info' },
+  { key: 'HAP-Appkey',         zh: 'HAP 应用密钥',       en: 'HAP application key' },
+  { key: 'HAP-Sign',           zh: 'HAP 签名',           en: 'HAP signature' },
+  { key: '应用ID',             zh: '应用 ID',           en: 'Application ID' },
+  { key: '应用名称',           zh: '应用名称',           en: 'Application name' },
+  { key: '组织id',             zh: '组织 ID',           en: 'Organization ID' },
+  { key: '工作表ID',           zh: '工作表 ID',         en: 'Worksheet ID' },
+  { key: '字段ID',             zh: '字段 ID',           en: 'Field ID' },
+  { key: '记录ID',             zh: '记录 ID',           en: 'Record ID' },
+  { key: '批量更新记录',       zh: '批量更新记录',       en: 'Batch update rows' },
+  { key: '触发工作流',         zh: '触发工作流',         en: 'Trigger workflow' },
+  { key: '构造授权地址',       zh: '构造授权地址',       en: 'Build authorization URL' },
+  { key: '应用项类型',         zh: '应用项类型，0:工作表、1:自定义页面、2：子分组', en: 'App item type: 0=Worksheet, 1=Custom Page, 2=Subgroup' },
+  { key: '一行有效记录数',     zh: '一行有效记录数',     en: '' },
+  { key: '知识库目录',         zh: '知识库目录',         en: '' },
+  { key: '工作流运行 id',      zh: '工作流运行 id',      en: 'Workflow execution ID' },
+  { key: '应用项图标地址',     zh: '应用项图标地址',     en: 'App item icon URL' },
+];
+
+const i18nFilter = { search: '', status: '' };
+
+function renderI18nTable() {
+  const rows = I18N_ENTRIES.filter(e => {
+    if (i18nFilter.search) {
+      const q = i18nFilter.search.toLowerCase();
+      if (!(e.key + ' ' + e.zh + ' ' + e.en).toLowerCase().includes(q)) return false;
+    }
+    if (i18nFilter.status === 'done' && !e.en) return false;
+    if (i18nFilter.status === 'none' && e.en) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('i18nTableBody');
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-sm text-slate-500">没有匹配的词条</td></tr>`;
+  } else {
+    tbody.innerHTML = rows.map(e => `
+      <tr class="hover:bg-slate-50">
+        <td class="px-4 py-3 align-top">
+          <div class="font-mono text-xs text-slate-700 break-all">${e.key}</div>
+        </td>
+        <td class="px-4 py-3 align-top text-slate-800 leading-relaxed">${e.zh}</td>
+        <td class="px-4 py-3 align-top">
+          ${e.en
+            ? `<span class="text-slate-700 leading-relaxed">${e.en}</span>`
+            : `<span class="text-xs text-amber-600 italic">未翻译</span>`}
+        </td>
+        <td class="px-4 py-3 align-top text-right">
+          <button class="text-xs text-indigo-600 hover:underline">编辑</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  const total = I18N_ENTRIES.length;
+  const done = I18N_ENTRIES.filter(e => e.en).length;
+  document.getElementById('i18nTotalCount').innerText = total;
+  document.getElementById('i18nDoneCount').innerText = done;
+}
+
+function resetI18nFilter() {
+  i18nFilter.search = '';
+  i18nFilter.status = '';
+  document.getElementById('i18nSearch').value = '';
+  document.getElementById('i18nStatusFilter').value = '';
+  renderI18nTable();
+}
+
+document.getElementById('i18nSearch').addEventListener('input', e => {
+  i18nFilter.search = e.target.value;
+  renderI18nTable();
+});
+document.getElementById('i18nStatusFilter').addEventListener('change', e => {
+  i18nFilter.status = e.target.value;
+  renderI18nTable();
+});
+renderI18nTable();
+
+// ===== Init =====
+refreshApp();
+refreshOrg();
+</script>
+</body>
+</html>
