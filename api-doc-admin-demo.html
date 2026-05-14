@@ -341,6 +341,12 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500">鉴权方式</span>
+          <div class="flex border border-slate-200 rounded-md overflow-hidden" id="previewSchemeTabs">
+            <!-- buttons injected by JS based on project -->
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
           <span class="text-xs text-slate-500">语言</span>
           <div class="flex border border-slate-200 rounded-md overflow-hidden" id="previewLangTabs">
             <button class="px-3 py-1 text-sm bg-indigo-600 text-white" data-lang="zh">中文</button>
@@ -1365,6 +1371,22 @@ function updateRedocLabels() {
   document.getElementById('redocEndpointDesc').innerText = t.epDesc;
 }
 
+let previewScheme = 'appkey';
+
+const PREVIEW_SCHEMES = {
+  application:  [{ id: 'appkey', label: 'AppKey + Sign' }, { id: 'pat', label: 'PAT' }, { id: 'oauth', label: 'OAuth 2.0' }],
+  organization: [{ id: 'appkey', label: 'AppKey + Sign' }],
+};
+
+function renderSchemeTabs() {
+  const opts = PREVIEW_SCHEMES[previewProject];
+  if (!opts.find(o => o.id === previewScheme)) previewScheme = opts[0].id;
+  document.getElementById('previewSchemeTabs').innerHTML = opts.map(o => {
+    const active = o.id === previewScheme;
+    return `<button class="px-3 py-1 text-sm ${active ? 'bg-indigo-600 text-white' : 'hover:bg-slate-50'}" data-scheme="${o.id}">${o.label}</button>`;
+  }).join('');
+}
+
 document.getElementById('previewProjectTabs').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-project]');
   if (!btn) return;
@@ -1375,8 +1397,16 @@ document.getElementById('previewProjectTabs').addEventListener('click', (e) => {
     b.classList.toggle('text-white', active);
     b.classList.toggle('hover:bg-slate-50', !active);
   });
+  renderSchemeTabs();
   renderRedocSidebar();
   updateRedocLabels();
+});
+
+document.getElementById('previewSchemeTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-scheme]');
+  if (!btn) return;
+  previewScheme = btn.dataset.scheme;
+  renderSchemeTabs();
 });
 
 document.getElementById('previewLangTabs').addEventListener('click', (e) => {
@@ -1392,6 +1422,7 @@ document.getElementById('previewLangTabs').addEventListener('click', (e) => {
   updateRedocLabels();
 });
 
+renderSchemeTabs();
 renderRedocSidebar();
 updateRedocLabels();
 
